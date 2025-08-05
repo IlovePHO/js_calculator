@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JavaScript Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-color: #f1f1f1;
+      --btn-color: #e0e0e0;
+      --btn-dark: #888;
+      --btn-equal: #ff9500;
+      --btn-clear: #ff3b30;
+      --text-color: #000;
+      --font: 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      font-family: var(--font);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calculator {
+      width: 320px;
+      background: white;
+      padding: 20px;
+      border-radius: 40px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    #display {
+      height: 60px;
+      background: #000;
+      color: #0f0;
+      font-size: 2em;
+      border-radius: 15px;
+      padding: 10px;
+      text-align: right;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 60px;
+      font-size: 1.4em;
+      border: none;
+      border-radius: 50%;
+      background: var(--btn-color);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: #d4d4d4;
+    }
+
+    .operator {
+      background: var(--btn-dark);
+      color: #fff;
+    }
+
+    #equals {
+      background: var(--btn-equal);
+      color: white;
+      border-radius: 30px;
+      grid-column: span 2;
+    }
+
+    #clear {
+      background: var(--btn-clear);
+      color: white;
+    }
+
+    #zero {
+      grid-column: span 2;
+      border-radius: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator" id="calculator">
+    <div id="display">0</div>
+    <div class="buttons">
+      <button id="clear">AC</button>
+      <button id="divide" class="operator">/</button>
+      <button id="multiply" class="operator">*</button>
+      <button id="seven">7</button>
+      <button id="eight">8</button>
+      <button id="nine">9</button>
+      <button id="subtract" class="operator">-</button>
+      <button id="four">4</button>
+      <button id="five">5</button>
+      <button id="six">6</button>
+      <button id="add" class="operator">+</button>
+      <button id="one">1</button>
+      <button id="two">2</button>
+      <button id="three">3</button>
+      <button id="equals">=</button>
+      <button id="zero">0</button>
+      <button id="decimal">.</button>
+    </div>
+  </div>
+
+  <!-- Required for FCC tests -->
+  <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll("button");
+
+    let currentValue = "0";
+    let formula = "";
+    let evaluated = false;
+
+    function isOperator(char) {
+      return /[+\-*/]/.test(char);
+    }
+
+    function updateDisplay() {
+      display.textContent = currentValue;
+    }
+
+    function evaluateFormula() {
+      try {
+        let result = eval(formula);
+        result = parseFloat(result.toFixed(12)).toString();
+        currentValue = result;
+        formula = result;
+        evaluated = true;
+        updateDisplay();
+      } catch {
+        currentValue = "Error";
+        formula = "";
+        updateDisplay();
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.id;
+        const value = btn.textContent;
+
+        if (id === "clear") {
+          currentValue = "0";
+          formula = "";
+          evaluated = false;
+        } else if (id === "equals") {
+          evaluateFormula();
+          return;
+        } else if (id === "decimal") {
+          if (evaluated) {
+            currentValue = "0.";
+            formula = "0.";
+            evaluated = false;
+          } else if (!currentValue.includes(".")) {
+            currentValue += ".";
+            formula += ".";
+          }
+        } else if (isOperator(value)) {
+          if (evaluated) evaluated = false;
+
+          if (isOperator(formula.slice(-1))) {
+            if (value === "-" && !/[-]$/.test(formula)) {
+              formula += value;
+              currentValue = value;
+            } else {
+              formula = formula.replace(/[\+\-\*/]+$/, value);
+              currentValue = value;
+            }
+          } else {
+            formula += value;
+            currentValue = value;
+          }
+        } else {
+          if (evaluated) {
+            formula = value;
+            currentValue = value;
+            evaluated = false;
+          } else {
+            if (currentValue === "0" || isOperator(currentValue)) {
+              currentValue = value;
+            } else {
+              currentValue += value;
+            }
+            formula += value;
+          }
+        }
+
+        updateDisplay();
+      });
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
